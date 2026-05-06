@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MiniTaRe</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 520px;
+        margin: 3rem auto;
+        padding: 0 1rem;
+        line-height: 1.5;
+      }
+      .app {
+        display: grid;
+        gap: 1rem;
+        padding: 1.25rem;
+        border: 1px solid #ccc;
+        border-radius: 12px;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+      }
+      input, button, output {
+        font: inherit;
+      }
+      input {
+        padding: 0.6rem 0.75rem;
+      }
+      .buttons {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0.5rem;
+      }
+      button {
+        padding: 0.7rem 0.75rem;
+        cursor: pointer;
+      }
+      output {
+        min-height: 2.5rem;
+        display: block;
+        padding: 0.75rem;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        background: #fafafa;
+      }
+      output.error {
+        color: #9a1f2e;
+        border-color: #e5a6ad;
+        background: #fff5f6;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app" aria-labelledby="title">
+      <h1 id="title">MiniTaRe</h1>
+      <p>Mini-Taschenrechner für die Grundrechenarten.</p>
+
+      <section class="row" aria-label="Eingaben">
+        <label>
+          A
+          <input type="number" id="operand-a" inputmode="decimal" />
+        </label>
+        <label>
+          B
+          <input type="number" id="operand-b" inputmode="decimal" />
+        </label>
+      </section>
+
+      <section class="buttons" aria-label="Operationen">
+        <button type="button" data-op="add">+</button>
+        <button type="button" data-op="sub">-</button>
+        <button type="button" data-op="mul">×</button>
+        <button type="button" data-op="div">÷</button>
+      </section>
+
+      <section aria-label="Ergebnis">
+        <strong>Ergebnis</strong>
+        <output id="result" aria-live="polite">Bereit.</output>
+      </section>
+    </main>
+
+    <script>
+      const aInput = document.getElementById('operand-a');
+      const bInput = document.getElementById('operand-b');
+      const result = document.getElementById('result');
+
+      function parseOperands(rawA, rawB) {
+        const aText = String(rawA ?? '').trim();
+        const bText = String(rawB ?? '').trim();
+
+        if (!aText || !bText) {
+          return { ok: false, error: 'Bitte beide Felder ausfüllen.' };
+        }
+
+        const a = Number(aText);
+        const b = Number(bText);
+
+        if (!Number.isFinite(a) || !Number.isFinite(b)) {
+          return { ok: false, error: 'Bitte gültige Zahlen eingeben.' };
+        }
+
+        return { ok: true, a, b };
+      }
+
+      function calculate(op, a, b) {
+        switch (op) {
+          case 'add':
+            return { ok: true, value: a + b };
+          case 'sub':
+            return { ok: true, value: a - b };
+          case 'mul':
+            return { ok: true, value: a * b };
+          case 'div':
+            if (b === 0) {
+              return { ok: false, error: 'Division durch 0 ist nicht erlaubt.' };
+            }
+            return { ok: true, value: a / b };
+          default:
+            return { ok: false, error: 'Unbekannte Operation.' };
+        }
+      }
+
+      function show(value, isError = false) {
+        result.textContent = value;
+        result.classList.toggle('error', isError);
+      }
+
+      document.querySelectorAll('button[data-op]').forEach((button) => {
+        button.addEventListener('click', () => {
+          const parsed = parseOperands(aInput.value, bInput.value);
+          if (!parsed.ok) {
+            show(parsed.error, true);
+            return;
+          }
+
+          const calc = calculate(button.dataset.op, parsed.a, parsed.b);
+          if (!calc.ok) {
+            show(calc.error, true);
+            return;
+          }
+
+          show(`${calc.value}`);
+        });
+      });
+    </script>
+  </body>
+</html>

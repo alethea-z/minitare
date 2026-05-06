@@ -1,0 +1,17 @@
+{
+  "name": "minitare",
+  "version": "1.0.0",
+  "description": "Mini Taschenrechner für die Grundrechenarten auf einer Webseite.",
+  "main": "app.js",
+  "type": "module",
+  "scripts": {
+    "test": "node test.mjs",
+    "serve": "python3 -m http.server 8000"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "playwright": "^1.59.1"
+  }
+}
